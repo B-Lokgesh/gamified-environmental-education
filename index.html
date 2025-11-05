@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoQuest - Gamified Learning Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Particle Background -->
+    <canvas id="particles"></canvas>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">EcoQuest</div>
+            <div class="nav-links">
+                <a href="#" onclick="showPage('landing')" class="nav-link">Home</a>
+                <a href="#" onclick="requireLoginForQuiz('environment')" class="nav-link">🌍 Environment</a>
+                <a href="#" onclick="requireLoginForQuiz('space')" class="nav-link">🚀 Space</a>
+                <a href="#" onclick="showPage('games')" class="nav-link">🎮 Games</a>
+                <a href="#" onclick="showPage('contact')" class="nav-link">Contact</a>
+                <span id="userInfo" style="display:none;">
+                    <span class="user-name" id="userName"></span>
+                    <button onclick="logout()" class="btn btn-secondary btn-sm">Logout</button>
+                </span>
+                <span id="authButtons">
+                    <button onclick="showPage('login')" class="btn btn-primary btn-sm">Login</button>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Landing Page -->
+    <section id="landingPage" class="page active">
+        <div class="hero">
+            <h1 class="hero-title">Welcome to <span class="gradient-text">EcoQuest</span></h1>
+            <p class="hero-subtitle">Embark on a journey through knowledge. Master Environment &amp; Space!</p>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h3>Environment Challenges</h3>
+                    <p>Learn about climate, conservation, and sustainability</p>
+                    <a href="#" onclick="requireLoginForQuiz('environment')" class="nav-link">🌍 Environment</a>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3>Space Exploration</h3>
+                    <p>Discover the mysteries of the cosmos</p>
+                    <a href="#" onclick="requireLoginForQuiz('space')" class="nav-link">🚀 Space</a>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎮</div>
+                    <h3>Fun Games</h3>
+                    <p>Play puzzles and games while learning</p>
+                    <a href="#" onclick="showPage('games')" class="nav-link">🎮 Games</a>
+                </div>
+            </div>
+            <button onclick="startQuiz()" class="btn btn-primary btn-large">Start Quiz</button>
+        </div>
+    </section>
+
+    <!-- Login Page -->
+    <section id="loginPage" class="page">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2 class="auth-title">Login to EcoQuest</h2>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="loginEmail" class="form-control" required>
+                        <span class="error-message" id="loginEmailError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" required>
+                        <span class="error-message" id="loginPasswordError"></span>
+                    </div>
+                    <div class="login-options">
+                        <button type="submit" class="btn btn-primary btn-full" data-role="student">
+                            <span class="btn-icon">👨‍🎓</span>
+                            Student Login
+                        </button>
+                        <button type="button" onclick="handleLogin(event, 'admin')" class="btn btn-secondary btn-full">
+                            <span class="btn-icon">👨‍💼</span>
+                            Admin Login
+                        </button>
+                    </div>
+                </form>
+                <p class="auth-footer">Don't have an account? <a href="#" onclick="showPage('signup')">Sign Up</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Signup Page -->
+    <section id="signupPage" class="page">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h2 class="auth-title">Create Account</h2>
+                <form id="signupForm" onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="signupName" class="form-control" required>
+                        <span class="error-message" id="signupNameError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="signupEmail" class="form-control" required>
+                        <span class="error-message" id="signupEmailError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="signupPassword" class="form-control" required>
+                        <div class="password-strength" id="passwordStrength"></div>
+                        <span class="error-message" id="signupPasswordError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" id="signupConfirmPassword" class="form-control" required>
+                        <span class="error-message" id="signupConfirmPasswordError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">I am a:</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="role" value="student" checked>
+                                <span>Student</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="role" value="admin">
+                                <span>Admin</span>
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Sign Up</button>
+                </form>
+                <p class="auth-footer">Already have an account? <a href="#" onclick="showPage('login')">Login</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Environment Quiz Page -->
+    <section id="environmentPage" class="page">
+        <div class="quiz-container">
+            <div class="quiz-header">
+                <h2 class="quiz-title">🌍 Environment Quest</h2>
+                <button onclick="showPage('landing')" class="btn btn-secondary">Back to Home</button>
+            </div>
+            
+            <!-- Level Selection View -->
+            <div id="envLevelSelection" class="level-selection">
+                <div class="levels-grid" id="envLevelsGrid"></div>
+            </div>
+
+            <!-- Quiz View -->
+            <div id="envQuizView" class="quiz-view" style="display:none;">
+                <div class="quiz-top-bar">
+                    <div class="quiz-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="envProgressFill"></div>
+                        </div>
+                        <p class="progress-text" id="envProgressText"></p>
+                    </div>
+                    <div class="timer-display">
+                        <span id="envTimer" class="timer-countdown">15</span>
+                        <span class="timer-label">sec</span>
+                    </div>
+                </div>
+                <div class="question-card">
+                    <h3 class="question-text" id="envQuestion"></h3>
+                    <div class="options-container" id="envOptions"></div>
+                    <button onclick="nextEnvQuestion()" class="btn btn-primary" id="envNextBtn">Next Question</button>
+                </div>
+            </div>
+
+            <!-- Results View -->
+            <div id="envResultsView" class="results-view" style="display:none;">
+                <div class="results-card">
+                    <h2 class="results-title" id="envResultsTitle">Level Complete!</h2>
+                    <div class="results-score" id="envResultsScore"></div>
+                    <div class="motivational-quote" id="envMotivationalQuote"></div>
+                    <p class="results-message" id="envResultsMessage"></p>
+                    <div class="badge-container" id="envBadgeContainer"></div>
+                    <div class="results-buttons">
+                        <button onclick="backToEnvLevels()" class="btn btn-secondary">Back to Levels</button>
+                        <button onclick="nextEnvLevel()" class="btn btn-primary" id="envNextLevelBtn" style="display:none;">Next Level →</button>
+                        <button onclick="retryEnvQuiz()" class="btn btn-warning" id="envRetryBtn" style="display:none;">Try Again</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Space Quiz Page -->
+    <section id="spacePage" class="page">
+        <div class="quiz-container">
+            <div class="quiz-header">
+                <h2 class="quiz-title">🚀 Space Quest</h2>
+                <button onclick="showPage('landing')" class="btn btn-secondary">Back to Home</button>
+            </div>
+            
+            <!-- Level Selection View -->
+            <div id="spaceLevelSelection" class="level-selection">
+                <div class="levels-grid" id="spaceLevelsGrid"></div>
+            </div>
+
+            <!-- Quiz View -->
+            <div id="spaceQuizView" class="quiz-view" style="display:none;">
+                <div class="quiz-top-bar">
+                    <div class="quiz-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="spaceProgressFill"></div>
+                        </div>
+                        <p class="progress-text" id="spaceProgressText"></p>
+                    </div>
+                    <div class="timer-display">
+                        <span id="spaceTimer" class="timer-countdown">15</span>
+                        <span class="timer-label">sec</span>
+                    </div>
+                </div>
+                <div class="question-card">
+                    <h3 class="question-text" id="spaceQuestion"></h3>
+                    <div class="options-container" id="spaceOptions"></div>
+                    <button onclick="nextSpaceQuestion()" class="btn btn-primary" id="spaceNextBtn">Next Question</button>
+                </div>
+            </div>
+
+            <!-- Results View -->
+            <div id="spaceResultsView" class="results-view" style="display:none;">
+                <div class="results-card">
+                    <h2 class="results-title" id="spaceResultsTitle">Level Complete!</h2>
+                    <div class="results-score" id="spaceResultsScore"></div>
+                    <div class="motivational-quote" id="spaceMotivationalQuote"></div>
+                    <p class="results-message" id="spaceResultsMessage"></p>
+                    <div class="badge-container" id="spaceBadgeContainer"></div>
+                    <div class="results-buttons">
+                        <button onclick="backToSpaceLevels()" class="btn btn-secondary">Back to Levels</button>
+                        <button onclick="nextSpaceLevel()" class="btn btn-primary" id="spaceNextLevelBtn" style="display:none;">Next Level →</button>
+                        <button onclick="retrySpaceQuiz()" class="btn btn-warning" id="spaceRetryBtn" style="display:none;">Try Again</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Games Page -->
+    <section id="gamesPage" class="page">
+        <div class="games-container">
+            <div class="games-header">
+                <h2 class="games-title">🎮 Educational Games & Puzzles</h2>
+                <button onclick="showPage('landing')" class="btn btn-secondary">Back to Home</button>
+            </div>
+
+            <div class="games-grid">
+                <div class="game-card">
+                    <div class="game-icon">🌱</div>
+                    <h3>Word Scramble - Environment</h3>
+                    <p>Unscramble words related to environment and sustainability</p>
+                    <button onclick="startGame('wordScramble', 'environment')" class="btn btn-primary">Play Now</button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon">⭐</div>
+                    <h3>Memory Match - Space</h3>
+                    <p>Match planet pairs and learn about our solar system</p>
+                    <button onclick="startGame('memoryGame', 'space')" class="btn btn-primary">Play Now</button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon">🎡</div>
+                    <h3>Quiz Roulette</h3>
+                    <p>Spin the wheel and answer random trivia questions</p>
+                    <button onclick="startGame('quizRoulette', 'mixed')" class="btn btn-primary">Play Now</button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon">🎯</div>
+                    <h3>Hangman - Environment</h3>
+                    <p>Guess environment-related words before running out of attempts</p>
+                    <button onclick="startGame('hangman', 'environment')" class="btn btn-primary">Play Now</button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon">🧩</div>
+                    <h3>Logic Puzzle</h3>
+                    <p>Solve logic puzzles about facts from Environment and Space</p>
+                    <button onclick="startGame('logicPuzzle', 'mixed')" class="btn btn-primary">Play Now</button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon">⚡</div>
+                    <h3>Trivia Blast</h3>
+                    <p>Answer rapid-fire questions in 60 seconds. Beat your score!</p>
+                    <button onclick="startGame('triviaBlast', 'mixed')" class="btn btn-primary">Play Now</button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon">🎲</div>
+                    <h3>Dice Roll Challenge</h3>
+                    <p>Roll the dice and climb the knowledge ladder</p>
+                    <button onclick="startGame('diceChallenge', 'mixed')" class="btn btn-primary">Play Now</button>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-icon">🏃</div>
+                    <h3>Speed Race</h3>
+                    <p>Race against time answering quick questions</p>
+                    <button onclick="startGame('speedRace', 'mixed')" class="btn btn-primary">Play Now</button>
+                </div>
+            </div>
+
+            <!-- Game Play Area -->
+            <div id="gamePlayArea" style="display:none;" class="game-play-area">
+                <div class="game-header">
+                    <h3 id="gameTitle"></h3>
+                    <button onclick="exitGame()" class="btn btn-secondary btn-sm">Exit Game</button>
+                </div>
+                <div id="gameContent"></div>
+                <div id="gameScore" class="game-score"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="adminPage" class="page">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h2 class="admin-title">Admin Dashboard</h2>
+                <button onclick="showPage('landing')" class="btn btn-secondary">Logout</button>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="showAdminTab('users')">Users</button>
+                <button class="tab-btn" onclick="showAdminTab('questions')">Manage Questions</button>
+                <button class="tab-btn" onclick="showAdminTab('addQuestions')">Add Questions</button>
+                <button class="tab-btn" onclick="showAdminTab('analytics')">Analytics</button>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="usersTab" class="admin-tab active">
+                <div class="admin-section">
+                    <h3>Registered Users</h3>
+                    <div class="search-bar">
+                        <input type="text" id="userSearch" class="form-control" placeholder="Search users..." onkeyup="filterUsers()">
+                    </div>
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Env Progress</th>
+                                    <th>Space Progress</th>
+                                    <th>Badges</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Questions Tab -->
+            <div id="questionsTab" class="admin-tab">
+                <div class="admin-section">
+                    <h3>Manage Quiz Questions</h3>
+                    <div class="quiz-selector">
+                        <button class="btn btn-primary" onclick="showQuizQuestions('environment')">Environment Questions</button>
+                        <button class="btn btn-secondary" onclick="showQuizQuestions('space')">Space Questions</button>
+                    </div>
+                    <div id="questionsContent"></div>
+                </div>
+            </div>
+
+            <!-- Add Questions Tab -->
+            <div id="addQuestionsTab" class="admin-tab">
+                <div class="admin-section">
+                    <h3>Add New Questions</h3>
+                    <form id="adminQuestionForm" onsubmit="handleAddQuestion(event)">
+                        <div class="form-group">
+                            <label class="form-label">Quiz Type</label>
+                            <select id="adminQuizType" class="form-control" required>
+                                <option value="environment">Environment</option>
+                                <option value="space">Space</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Level</label>
+                            <select id="adminLevel" class="form-control" required>
+                                <option value="1">Level 1</option>
+                                <option value="2">Level 2</option>
+                                <option value="3">Level 3</option>
+                                <option value="4">Level 4</option>
+                                <option value="5">Level 5</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Question Text</label>
+                            <textarea id="adminQuestionText" class="form-control" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Option 1</label>
+                            <input type="text" id="adminOption1" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Option 2</label>
+                            <input type="text" id="adminOption2" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Option 3</label>
+                            <input type="text" id="adminOption3" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Option 4</label>
+                            <input type="text" id="adminOption4" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Correct Answer (1-4)</label>
+                            <select id="adminCorrectAnswer" class="form-control" required>
+                                <option value="0">Option 1</option>
+                                <option value="1">Option 2</option>
+                                <option value="2">Option 3</option>
+                                <option value="3">Option 4</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">Add Question</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analyticsTab" class="admin-tab">
+                <div class="admin-section">
+                    <h3>Analytics Overview</h3>
+                    <div class="analytics-cards">
+                        <div class="analytics-card">
+                            <div class="analytics-value" id="totalUsers">0</div>
+                            <div class="analytics-label">Total Users</div>
+                        </div>
+                        <div class="analytics-card">
+                            <div class="analytics-value" id="totalStudents">0</div>
+                            <div class="analytics-label">Students</div>
+                        </div>
+                        <div class="analytics-card">
+                            <div class="analytics-value" id="totalAdmins">0</div>
+                            <div class="analytics-label">Admins</div>
+                        </div>
+                        <div class="analytics-card">
+                            <div class="analytics-value" id="avgCompletion">0%</div>
+                            <div class="analytics-label">Avg Completion</div>
+                        </div>
+                    </div>
+                    <div class="performance-section" id="performanceChart"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Page -->
+    <section id="contactPage" class="page">
+        <div class="contact-container">
+            <div class="contact-card">
+                <h2 class="contact-title">Get in Touch</h2>
+                <p class="contact-subtitle">Have questions? We'd love to hear from you!</p>
+                <form id="contactForm" onsubmit="handleContact(event)">
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input type="text" id="contactName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="contactEmail" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Message</label>
+                        <textarea id="contactMessage" class="form-control" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
